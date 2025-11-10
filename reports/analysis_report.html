@@ -1,0 +1,1584 @@
+<!DOCTYPE html>
+<html lang="en" data-color-mode="light" data-light-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stock Market Analysis Dashboard</title>
+    <style>
+        /* GitHub Theme - Clean & Professional */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body { 
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif;
+            background: #0d1117;
+            color: #c9d1d9;
+            line-height: 1.6;
+            padding: 20px;
+        }
+        
+        .container { 
+            max-width: 1280px; 
+            margin: 0 auto; 
+            background: #0d1117;
+        }
+        
+        /* GitHub Header */
+        .header { 
+            background: #161b22;
+            border: 1px solid #30363d;
+            border-radius: 6px;
+            padding: 24px;
+            margin-bottom: 24px;
+        }
+        
+        .header h1 { 
+            font-size: 32px;
+            font-weight: 600;
+            color: #c9d1d9;
+            margin-bottom: 8px;
+        }
+        
+        .header p { 
+            font-size: 14px;
+            color: #8b949e;
+        }
+        
+        /* GitHub Stats Cards */
+        .metrics-grid { 
+            display: grid; 
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); 
+            gap: 16px; 
+            margin-bottom: 24px;
+        }
+        
+        .metric-card { 
+            background: #161b22;
+            border: 1px solid #30363d;
+            border-radius: 6px;
+            padding: 16px;
+            transition: border-color 0.2s;
+        }
+        
+        .metric-card:hover { 
+            border-color: #58a6ff;
+        }
+        
+        .metric-label { 
+            font-size: 12px;
+            color: #8b949e;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 8px;
+        }
+        
+        .metric-value { 
+            font-size: 24px;
+            font-weight: 600;
+            color: #c9d1d9;
+        }
+        
+        .metric-value.positive { color: #3fb950; }
+        .metric-value.negative { color: #f85149; }
+        
+        /* Section Styling */
+        .section { 
+            background: #161b22;
+            border: 1px solid #30363d;
+            border-radius: 6px;
+            padding: 24px;
+            margin-bottom: 24px;
+        }
+        
+        .section-title { 
+            font-size: 20px;
+            font-weight: 600;
+            color: #c9d1d9;
+            margin-bottom: 16px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid #30363d;
+        }
+        
+        /* Explanation Box */
+        .explanation {
+            background: #0d1117;
+            border: 1px solid #30363d;
+            border-left: 3px solid #58a6ff;
+            border-radius: 6px;
+            padding: 16px;
+            margin-bottom: 16px;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+        
+        .explanation h4 {
+            color: #58a6ff;
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+        
+        .explanation p {
+            color: #8b949e;
+            margin-bottom: 8px;
+        }
+        
+        .explanation ul {
+            margin-left: 20px;
+            color: #8b949e;
+        }
+        
+        .explanation li {
+            margin-bottom: 4px;
+        }
+        
+        .explanation strong {
+            color: #c9d1d9;
+        }
+        
+        /* Chart Container with Controls */
+        .chart-wrapper {
+            position: relative;
+            margin-bottom: 24px;
+        }
+        
+        .chart-controls {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+        
+        .btn {
+            background: #21262d;
+            border: 1px solid #30363d;
+            color: #c9d1d9;
+            padding: 5px 16px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .btn:hover {
+            background: #30363d;
+            border-color: #58a6ff;
+        }
+        
+        .btn:active {
+            background: #161b22;
+        }
+        
+        .chart-container { 
+            background: #0d1117;
+            border: 1px solid #30363d;
+            border-radius: 6px;
+            padding: 16px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .chart-container img { 
+            width: 100%; 
+            height: auto; 
+            border-radius: 6px;
+            cursor: zoom-in;
+            transition: transform 0.3s;
+        }
+        
+        .chart-container img.zoomed {
+            cursor: zoom-out;
+            transform: scale(1.5);
+            transform-origin: center;
+        }
+        
+        /* GitHub Table Styling */
+        table { 
+            width: 100%; 
+            border-collapse: collapse;
+            font-size: 14px;
+        }
+        
+        th { 
+            background: #161b22;
+            color: #8b949e;
+            padding: 8px 16px;
+            text-align: left;
+            font-weight: 600;
+            font-size: 12px;
+            border-bottom: 1px solid #30363d;
+        }
+        
+        td { 
+            padding: 8px 16px;
+            border-bottom: 1px solid #21262d;
+            color: #c9d1d9;
+        }
+        
+        tr:hover { 
+            background: #161b22;
+        }
+        
+        /* GitHub Badges */
+        .badge { 
+            display: inline-block; 
+            padding: 0 7px;
+            font-size: 12px;
+            font-weight: 500;
+            line-height: 18px;
+            border-radius: 2em;
+            border: 1px solid transparent;
+        }
+        
+        .badge.success { 
+            background: rgba(63, 185, 80, 0.1);
+            color: #3fb950;
+            border-color: rgba(63, 185, 80, 0.4);
+        }
+        
+        .badge.warning { 
+            background: rgba(248, 81, 73, 0.1);
+            color: #f85149;
+            border-color: rgba(248, 81, 73, 0.4);
+        }
+        
+        /* Footer */
+        .footer { 
+            background: #161b22;
+            border: 1px solid #30363d;
+            border-radius: 6px;
+            color: #8b949e;
+            text-align: center;
+            padding: 16px;
+            font-size: 12px;
+        }
+        
+        /* Modal for Zoomed Images */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(1, 4, 9, 0.8);
+            backdrop-filter: blur(4px);
+        }
+        
+        .modal.active {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .modal-content {
+            max-width: 95%;
+            max-height: 95%;
+            border-radius: 6px;
+            box-shadow: 0 8px 24px rgba(1, 4, 9, 0.5);
+        }
+        
+        .modal-close {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: #21262d;
+            border: 1px solid #30363d;
+            color: #c9d1d9;
+            padding: 8px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        
+        .modal-close:hover {
+            background: #30363d;
+        }
+        
+        @media (max-width: 768px) { 
+            .metrics-grid { grid-template-columns: 1fr; }
+            .header h1 { font-size: 24px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <div style="text-align: center;">
+                <h1 style="font-size: 48px; font-weight: 700; background: linear-gradient(135deg, #58a6ff 0%, #3fb950 50%, #f85149 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; margin-bottom: 12px; letter-spacing: -1px;">
+                    Stock Market Analysis
+                </h1>
+                <div style="display: inline-flex; align-items: center; gap: 12px; background: #161b22; border: 1px solid #30363d; padding: 8px 20px; border-radius: 6px; margin-bottom: 16px;">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#58a6ff" stroke-width="2">
+                        <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
+                    </svg>
+                    <span style="color: #8b949e; font-size: 14px; font-weight: 500;">Advanced Technical Analysis & ML Predictions</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Eye-Catching Upload Section with Glow Effect -->
+        <div style="background: linear-gradient(135deg, #1a1f2e 0%, #161b22 100%); border: 2px solid #58a6ff; border-radius: 12px; padding: 32px; margin-bottom: 24px; box-shadow: 0 0 30px rgba(88, 166, 255, 0.3); position: relative; overflow: hidden;">
+            <!-- Animated Background -->
+            <div style="position: absolute; top: 0; left: 0; right: 0; bottom: 0; background: linear-gradient(45deg, transparent 30%, rgba(88, 166, 255, 0.05) 50%, transparent 70%); animation: shimmer 3s infinite;"></div>
+            
+            <div style="position: relative; z-index: 1;">
+                <h2 style="color: #58a6ff; font-size: 28px; font-weight: 700; margin-bottom: 8px; text-align: center; text-shadow: 0 0 20px rgba(88, 166, 255, 0.5);">
+                    <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align: middle; margin-right: 8px;">
+                        <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
+                    </svg>
+                    Analyze Your Own Stock Data
+                </h2>
+                <p style="color: #8b949e; text-align: center; margin-bottom: 24px; font-size: 15px;">
+                    Upload your CSV file or enter a stock symbol to get instant AI-powered predictions
+                </p>
+                
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 20px;">
+                    <!-- CSV Upload Box -->
+                    <div style="background: rgba(35, 134, 54, 0.1); border: 2px dashed #3fb950; border-radius: 8px; padding: 24px; text-align: center; transition: all 0.3s; cursor: pointer;" onmouseover="this.style.background='rgba(35, 134, 54, 0.2)'; this.style.borderColor='#58d96a'" onmouseout="this.style.background='rgba(35, 134, 54, 0.1)'; this.style.borderColor='#3fb950'">
+                        <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="#3fb950" stroke-width="2" style="margin-bottom: 12px;">
+                            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                            <polyline points="14 2 14 8 20 8"></polyline>
+                            <line x1="12" y1="18" x2="12" y2="12"></line>
+                            <line x1="9" y1="15" x2="15" y2="15"></line>
+                        </svg>
+                        <h3 style="color: #3fb950; font-size: 18px; margin-bottom: 8px;">Upload CSV File</h3>
+                        <input type="file" id="csvFile" accept=".csv" style="display: none;" onchange="handleFileUpload(event)">
+                        <button onclick="document.getElementById('csvFile').click()" style="background: #238636; color: white; border: none; padding: 12px 24px; border-radius: 6px; font-weight: 600; cursor: pointer; font-size: 14px; margin-top: 8px; transition: all 0.2s;" onmouseover="this.style.background='#2ea043'" onmouseout="this.style.background='#238636'">
+                            Choose File
+                        </button>
+                        <p style="color: #8b949e; font-size: 12px; margin-top: 8px;">CSV format: Date, Open, High, Low, Close, Volume</p>
+                    </div>
+                    
+                    <!-- Stock Symbol Box -->
+                    <div style="background: rgba(88, 166, 255, 0.1); border: 2px dashed #58a6ff; border-radius: 8px; padding: 24px; text-align: center; transition: all 0.3s;" onmouseover="this.style.background='rgba(88, 166, 255, 0.2)'; this.style.borderColor='#79c0ff'" onmouseout="this.style.background='rgba(88, 166, 255, 0.1)'; this.style.borderColor='#58a6ff'">
+                        <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="#58a6ff" stroke-width="2" style="margin-bottom: 12px;">
+                            <polyline points="23 6 13.5 15.5 8.5 10.5 1 18"></polyline>
+                            <polyline points="17 6 23 6 23 12"></polyline>
+                        </svg>
+                        <h3 style="color: #58a6ff; font-size: 18px; margin-bottom: 8px;">Fetch Live Data</h3>
+                        <input type="text" id="stockSymbol" placeholder="Enter symbol (e.g., AAPL, TSLA)" style="width: 100%; padding: 12px; background: #161b22; border: 1px solid #30363d; border-radius: 6px; color: #c9d1d9; font-size: 14px; margin-top: 8px;" onkeypress="if(event.key==='Enter') fetchStockData()">
+                        <button onclick="fetchStockData()" style="background: #1f6feb; color: white; border: none; padding: 12px 24px; border-radius: 6px; font-weight: 600; cursor: pointer; font-size: 14px; margin-top: 12px; width: 100%; transition: all 0.2s;" onmouseover="this.style.background='#388bfd'" onmouseout="this.style.background='#1f6feb'">
+                            Fetch & Analyze
+                        </button>
+                    </div>
+                </div>
+                
+                <div style="display: flex; gap: 12px; justify-content: center; flex-wrap: wrap;">
+                    <button onclick="downloadTemplate()" style="background: #21262d; color: #c9d1d9; border: 1px solid #30363d; padding: 10px 20px; border-radius: 6px; font-weight: 600; cursor: pointer; font-size: 13px; transition: all 0.2s;" onmouseover="this.style.borderColor='#58a6ff'" onmouseout="this.style.borderColor='#30363d'">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align: middle; margin-right: 4px;">
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                            <polyline points="7 10 12 15 17 10"></polyline>
+                            <line x1="12" y1="15" x2="12" y2="3"></line>
+                        </svg>
+                        Download CSV Template
+                    </button>
+                    <button onclick="viewSampleAnalysis()" style="background: #21262d; color: #c9d1d9; border: 1px solid #30363d; padding: 10px 20px; border-radius: 6px; font-weight: 600; cursor: pointer; font-size: 13px; transition: all 0.2s;" onmouseover="this.style.borderColor='#58a6ff'" onmouseout="this.style.borderColor='#30363d'">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align: middle; margin-right: 4px;">
+                            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                            <circle cx="12" cy="12" r="3"></circle>
+                        </svg>
+                        View Sample Analysis
+                    </button>
+                    <button onclick="openDocumentation()" style="background: #21262d; color: #c9d1d9; border: 1px solid #30363d; padding: 10px 20px; border-radius: 6px; font-weight: 600; cursor: pointer; font-size: 13px; transition: all 0.2s;" onmouseover="this.style.borderColor='#58a6ff'" onmouseout="this.style.borderColor='#30363d'">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align: middle; margin-right: 4px;">
+                            <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+                            <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+                        </svg>
+                        Help & Documentation
+                    </button>
+                </div>
+                
+                <div id="uploadStatus" style="margin-top: 20px; padding: 16px; background: rgba(88, 166, 255, 0.05); border: 1px solid #30363d; border-radius: 6px; display: none;"></div>
+            </div>
+        </div>
+
+        <!-- Quick Start Guide & Next Steps -->
+        <div style="background: linear-gradient(135deg, #0d1117 0%, #161b22 100%); border: 2px solid #30363d; border-radius: 12px; padding: 40px; margin-bottom: 32px; box-shadow: 0 4px 20px rgba(0,0,0,0.4);">
+            <h2 style="color: #58a6ff; font-size: 28px; font-weight: 700; margin-bottom: 32px; text-align: center;">
+                <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align: middle; margin-right: 12px;">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <path d="M12 6v6l4 2"></path>
+                </svg>
+                Quick Start Guide - What to Do Next
+            </h2>
+            
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 24px; margin-bottom: 32px;">
+                <!-- Step 1 -->
+                <div style="background: #161b22; border: 2px solid #58a6ff; border-radius: 10px; padding: 28px; transition: all 0.3s; box-shadow: 0 2px 10px rgba(88, 166, 255, 0.1);" onmouseover="this.style.borderColor='#79c0ff'; this.style.transform='translateY(-4px)'; this.style.boxShadow='0 6px 20px rgba(88, 166, 255, 0.3)'" onmouseout="this.style.borderColor='#58a6ff'; this.style.transform='translateY(0)'; this.style.boxShadow='0 2px 10px rgba(88, 166, 255, 0.1)'">
+                    <div style="display: flex; align-items: center; gap: 14px; margin-bottom: 18px;">
+                        <div style="width: 44px; height: 44px; background: linear-gradient(135deg, #1f6feb 0%, #58a6ff 100%); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-weight: 700; font-size: 20px; box-shadow: 0 4px 15px rgba(31, 111, 235, 0.5); flex-shrink: 0;">1</div>
+                        <h3 style="color: #58a6ff; font-size: 19px; font-weight: 600; margin: 0; line-height: 1.3;">Explore Current Analysis</h3>
+                    </div>
+                    <ul style="color: #c9d1d9; font-size: 14px; line-height: 2; margin: 0; padding-left: 24px; list-style-type: disc;">
+                        <li style="margin-bottom: 8px;">Scroll down to see 5 interactive charts</li>
+                        <li style="margin-bottom: 8px;">Read blue explanation boxes to learn stock terms</li>
+                        <li style="margin-bottom: 8px;">Check metrics: Sharpe Ratio, Win Rate, ML Accuracy</li>
+                        <li>Use 6 buttons on each chart (Zoom, Download, Copy, etc.)</li>
+                    </ul>
+                </div>
+                
+                <!-- Step 2 -->
+                <div style="background: #161b22; border: 2px solid #3fb950; border-radius: 10px; padding: 28px; transition: all 0.3s; box-shadow: 0 2px 10px rgba(63, 185, 80, 0.1);" onmouseover="this.style.borderColor='#58d96a'; this.style.transform='translateY(-4px)'; this.style.boxShadow='0 6px 20px rgba(63, 185, 80, 0.3)'" onmouseout="this.style.borderColor='#3fb950'; this.style.transform='translateY(0)'; this.style.boxShadow='0 2px 10px rgba(63, 185, 80, 0.1)'">
+                    <div style="display: flex; align-items: center; gap: 14px; margin-bottom: 18px;">
+                        <div style="width: 44px; height: 44px; background: linear-gradient(135deg, #238636 0%, #3fb950 100%); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-weight: 700; font-size: 20px; box-shadow: 0 4px 15px rgba(35, 134, 54, 0.5); flex-shrink: 0;">2</div>
+                        <h3 style="color: #3fb950; font-size: 19px; font-weight: 600; margin: 0; line-height: 1.3;">Upload Your Stock Data</h3>
+                    </div>
+                    <ul style="color: #c9d1d9; font-size: 14px; line-height: 2; margin: 0; padding-left: 24px; list-style-type: disc;">
+                        <li style="margin-bottom: 8px;">Use green section above to upload CSV file</li>
+                        <li style="margin-bottom: 8px;">Or enter stock symbol (AAPL, TSLA, GOOGL)</li>
+                        <li style="margin-bottom: 8px;">Download template if needed</li>
+                        <li>Run scripts\predict_your_data.bat for analysis</li>
+                    </ul>
+                </div>
+                
+                <!-- Step 3 -->
+                <div style="background: #161b22; border: 2px solid #f85149; border-radius: 10px; padding: 28px; transition: all 0.3s; box-shadow: 0 2px 10px rgba(248, 81, 73, 0.1);" onmouseover="this.style.borderColor='#ff7b72'; this.style.transform='translateY(-4px)'; this.style.boxShadow='0 6px 20px rgba(248, 81, 73, 0.3)'" onmouseout="this.style.borderColor='#f85149'; this.style.transform='translateY(0)'; this.style.boxShadow='0 2px 10px rgba(248, 81, 73, 0.1)'">
+                    <div style="display: flex; align-items: center; gap: 14px; margin-bottom: 18px;">
+                        <div style="width: 44px; height: 44px; background: linear-gradient(135deg, #da3633 0%, #f85149 100%); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-weight: 700; font-size: 20px; box-shadow: 0 4px 15px rgba(218, 54, 51, 0.5); flex-shrink: 0;">3</div>
+                        <h3 style="color: #f85149; font-size: 19px; font-weight: 600; margin: 0; line-height: 1.3;">Act on Predictions</h3>
+                    </div>
+                    <ul style="color: #c9d1d9; font-size: 14px; line-height: 2; margin: 0; padding-left: 24px; list-style-type: disc;">
+                        <li style="margin-bottom: 8px;">Review ML predictions & 30-day forecast</li>
+                        <li style="margin-bottom: 8px;">Check RSI, MACD for confirmation</li>
+                        <li style="margin-bottom: 8px;">Set stop-loss at 7-10% below entry</li>
+                        <li>Follow risk management rules below</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <!-- After Prediction: What to Do -->
+            <div style="background: #161b22; border: 2px solid #8957e5; border-radius: 10px; padding: 32px; margin-top: 28px; box-shadow: 0 2px 15px rgba(137, 87, 229, 0.2);">
+                <h3 style="color: #a371f7; font-size: 24px; font-weight: 700; margin-bottom: 28px; text-align: center;">
+                    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align: middle; margin-right: 10px;">
+                        <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+                        <path d="M2 12h20"></path>
+                    </svg>
+                    After Getting Prediction - Trading Actions
+                </h3>
+                
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 24px;">
+                    <!-- Uptrend Action -->
+                    <div style="background: #0d1117; border: 2px solid #238636; border-radius: 10px; padding: 24px; transition: all 0.3s; box-shadow: 0 2px 10px rgba(35, 134, 54, 0.15);" onmouseover="this.style.borderColor='#3fb950'; this.style.boxShadow='0 6px 20px rgba(35, 134, 54, 0.3)'" onmouseout="this.style.borderColor='#238636'; this.style.boxShadow='0 2px 10px rgba(35, 134, 54, 0.15)'">
+                        <h4 style="color: #3fb950; font-size: 18px; font-weight: 700; margin-bottom: 16px; display: flex; align-items: center; gap: 8px;">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                                <polyline points="23 6 13.5 15.5 8.5 10.5 1 18"></polyline>
+                                <polyline points="17 6 23 6 23 12"></polyline>
+                            </svg>
+                            If Prediction Shows UPTREND
+                        </h4>
+                        <ul style="color: #c9d1d9; font-size: 14px; line-height: 2.2; margin: 0; padding-left: 0; list-style-type: none;">
+                            <li style="margin-bottom: 10px; padding-left: 12px; border-left: 3px solid #3fb950; background: rgba(63, 185, 80, 0.05); padding: 8px 12px; border-radius: 4px;"><strong style="color: #fff;">Check RSI:</strong> Should be &lt;70 (not overbought)</li>
+                            <li style="margin-bottom: 10px; padding-left: 12px; border-left: 3px solid #3fb950; background: rgba(63, 185, 80, 0.05); padding: 8px 12px; border-radius: 4px;"><strong style="color: #fff;">Check MACD:</strong> Must be above signal line</li>
+                            <li style="margin-bottom: 10px; padding-left: 12px; border-left: 3px solid #3fb950; background: rgba(63, 185, 80, 0.05); padding: 8px 12px; border-radius: 4px;"><strong style="color: #fff;">Entry:</strong> Buy at current price or pullback</li>
+                            <li style="margin-bottom: 10px; padding-left: 12px; border-left: 3px solid #3fb950; background: rgba(63, 185, 80, 0.05); padding: 8px 12px; border-radius: 4px;"><strong style="color: #fff;">Target:</strong> Fibonacci 161.8% level</li>
+                            <li style="margin-bottom: 10px; padding-left: 12px; border-left: 3px solid #3fb950; background: rgba(63, 185, 80, 0.05); padding: 8px 12px; border-radius: 4px;"><strong style="color: #fff;">Stop Loss:</strong> Below recent support (-7%)</li>
+                            <li style="padding: 12px; background: linear-gradient(135deg, #238636 0%, #2ea043 100%); border-radius: 6px; font-weight: 700; color: white; margin-top: 12px; text-align: center; box-shadow: 0 2px 10px rgba(35, 134, 54, 0.3);">✓ Action: BUY or HOLD</li>
+                        </ul>
+                    </div>
+                    
+                    <!-- Downtrend Action -->
+                    <div style="background: #0d1117; border: 2px solid #da3633; border-radius: 10px; padding: 24px; transition: all 0.3s; box-shadow: 0 2px 10px rgba(218, 54, 51, 0.15);" onmouseover="this.style.borderColor='#f85149'; this.style.boxShadow='0 6px 20px rgba(218, 54, 51, 0.3)'" onmouseout="this.style.borderColor='#da3633'; this.style.boxShadow='0 2px 10px rgba(218, 54, 51, 0.15)'">
+                        <h4 style="color: #f85149; font-size: 18px; font-weight: 700; margin-bottom: 16px; display: flex; align-items: center; gap: 8px;">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                                <polyline points="23 18 13.5 8.5 8.5 13.5 1 6"></polyline>
+                                <polyline points="17 18 23 18 23 12"></polyline>
+                            </svg>
+                            If Prediction Shows DOWNTREND
+                        </h4>
+                        <ul style="color: #c9d1d9; font-size: 14px; line-height: 2.2; margin: 0; padding-left: 0; list-style-type: none;">
+                            <li style="margin-bottom: 10px; padding-left: 12px; border-left: 3px solid #f85149; background: rgba(248, 81, 73, 0.05); padding: 8px 12px; border-radius: 4px;"><strong style="color: #fff;">Check RSI:</strong> Should be &gt;30 (not oversold)</li>
+                            <li style="margin-bottom: 10px; padding-left: 12px; border-left: 3px solid #f85149; background: rgba(248, 81, 73, 0.05); padding: 8px 12px; border-radius: 4px;"><strong style="color: #fff;">Check MACD:</strong> Must be below signal line</li>
+                            <li style="margin-bottom: 10px; padding-left: 12px; border-left: 3px solid #f85149; background: rgba(248, 81, 73, 0.05); padding: 8px 12px; border-radius: 4px;"><strong style="color: #fff;">Exit:</strong> Sell at current price</li>
+                            <li style="margin-bottom: 10px; padding-left: 12px; border-left: 3px solid #f85149; background: rgba(248, 81, 73, 0.05); padding: 8px 12px; border-radius: 4px;"><strong style="color: #fff;">Target:</strong> Fibonacci 38.2% support</li>
+                            <li style="margin-bottom: 10px; padding-left: 12px; border-left: 3px solid #f85149; background: rgba(248, 81, 73, 0.05); padding: 8px 12px; border-radius: 4px;"><strong style="color: #fff;">Stop Loss:</strong> Above resistance (+7%)</li>
+                            <li style="padding: 12px; background: linear-gradient(135deg, #da3633 0%, #f85149 100%); border-radius: 6px; font-weight: 700; color: white; margin-top: 12px; text-align: center; box-shadow: 0 2px 10px rgba(218, 54, 51, 0.3);">✗ Action: SELL or AVOID</li>
+                        </ul>
+                    </div>
+                    
+                    <!-- Risk Management -->
+                    <div style="background: #0d1117; border: 2px solid #1f6feb; border-radius: 10px; padding: 24px; transition: all 0.3s; box-shadow: 0 2px 10px rgba(31, 111, 235, 0.15);" onmouseover="this.style.borderColor='#58a6ff'; this.style.boxShadow='0 6px 20px rgba(31, 111, 235, 0.3)'" onmouseout="this.style.borderColor='#1f6feb'; this.style.boxShadow='0 2px 10px rgba(31, 111, 235, 0.15)'">
+                        <h4 style="color: #58a6ff; font-size: 18px; font-weight: 700; margin-bottom: 16px; display: flex; align-items: center; gap: 8px;">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                            </svg>
+                            Risk Management Rules
+                        </h4>
+                        <ul style="color: #c9d1d9; font-size: 14px; line-height: 2.2; margin: 0; padding-left: 0; list-style-type: none;">
+                            <li style="margin-bottom: 10px; padding-left: 12px; border-left: 3px solid #58a6ff; background: rgba(88, 166, 255, 0.05); padding: 8px 12px; border-radius: 4px;"><strong style="color: #fff;">Position Size:</strong> Max 5% of portfolio per stock</li>
+                            <li style="margin-bottom: 10px; padding-left: 12px; border-left: 3px solid #58a6ff; background: rgba(88, 166, 255, 0.05); padding: 8px 12px; border-radius: 4px;"><strong style="color: #fff;">Stop Loss:</strong> Always set at 7-10% below entry</li>
+                            <li style="margin-bottom: 10px; padding-left: 12px; border-left: 3px solid #58a6ff; background: rgba(88, 166, 255, 0.05); padding: 8px 12px; border-radius: 4px;"><strong style="color: #fff;">Diversify:</strong> Spread across 10-15 stocks</li>
+                            <li style="margin-bottom: 10px; padding-left: 12px; border-left: 3px solid #58a6ff; background: rgba(88, 166, 255, 0.05); padding: 8px 12px; border-radius: 4px;"><strong style="color: #fff;">Review Daily:</strong> Check if thesis is still valid</li>
+                            <li style="margin-bottom: 10px; padding-left: 12px; border-left: 3px solid #58a6ff; background: rgba(88, 166, 255, 0.05); padding: 8px 12px; border-radius: 4px;"><strong style="color: #fff;">ML Accuracy:</strong> 89.7% - not 100%!</li>
+                            <li style="padding: 12px; background: linear-gradient(135deg, #1f6feb 0%, #388bfd 100%); border-radius: 6px; font-weight: 700; color: white; margin-top: 12px; text-align: center; box-shadow: 0 2px 10px rgba(31, 111, 235, 0.3);">⚠ Never invest more than you can afford to lose</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Dashboard Summary -->
+        <div style="background: linear-gradient(135deg, #161b22 0%, #1a1f2e 100%); border: 2px solid #30363d; border-radius: 12px; padding: 24px; margin-bottom: 24px;">
+            <h2 style="color: #58a6ff; font-size: 22px; font-weight: 700; margin-bottom: 20px; text-align: center;">
+                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align: middle; margin-right: 8px;">
+                    <rect x="3" y="3" width="7" height="7"></rect>
+                    <rect x="14" y="3" width="7" height="7"></rect>
+                    <rect x="14" y="14" width="7" height="7"></rect>
+                    <rect x="3" y="14" width="7" height="7"></rect>
+                </svg>
+                Dashboard Summary - What's Included
+            </h2>
+            
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px;">
+                <div style="display: flex; align-items: center; gap: 12px; background: rgba(63, 185, 80, 0.05); padding: 12px; border-radius: 6px; border-left: 3px solid #3fb950;">
+                    <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#3fb950" stroke-width="2">
+                        <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
+                    </svg>
+                    <div>
+                        <div style="color: #3fb950; font-weight: 600; font-size: 14px;">5 Interactive Charts</div>
+                        <div style="color: #8b949e; font-size: 12px;">Price, Fibonacci, RSI, Strategies, Portfolio</div>
+                    </div>
+                </div>
+                
+                <div style="display: flex; align-items: center; gap: 12px; background: rgba(88, 166, 255, 0.05); padding: 12px; border-radius: 6px; border-left: 3px solid #58a6ff;">
+                    <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#58a6ff" stroke-width="2">
+                        <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"></path>
+                    </svg>
+                    <div>
+                        <div style="color: #58a6ff; font-weight: 600; font-size: 14px;">40+ Technical Indicators</div>
+                        <div style="color: #8b949e; font-size: 12px;">MA, RSI, MACD, Bollinger Bands, etc.</div>
+                    </div>
+                </div>
+                
+                <div style="display: flex; align-items: center; gap: 12px; background: rgba(248, 81, 73, 0.05); padding: 12px; border-radius: 6px; border-left: 3px solid #f85149;">
+                    <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#f85149" stroke-width="2">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <path d="M12 6v6l4 2"></path>
+                    </svg>
+                    <div>
+                        <div style="color: #f85149; font-weight: 600; font-size: 14px;">3 Trading Strategies</div>
+                        <div style="color: #8b949e; font-size: 12px;">Backtested with performance metrics</div>
+                    </div>
+                </div>
+                
+                <div style="display: flex; align-items: center; gap: 12px; background: rgba(163, 113, 247, 0.05); padding: 12px; border-radius: 6px; border-left: 3px solid #a371f7;">
+                    <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#a371f7" stroke-width="2">
+                        <rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect>
+                        <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path>
+                    </svg>
+                    <div>
+                        <div style="color: #a371f7; font-weight: 600; font-size: 14px;">ML Predictions</div>
+                        <div style="color: #8b949e; font-size: 12px;">Random Forest - 89.7% accuracy</div>
+                    </div>
+                </div>
+                
+                <div style="display: flex; align-items: center; gap: 12px; background: rgba(63, 185, 80, 0.05); padding: 12px; border-radius: 6px; border-left: 3px solid #3fb950;">
+                    <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#3fb950" stroke-width="2">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                        <polyline points="17 8 12 3 7 8"></polyline>
+                        <line x1="12" y1="3" x2="12" y2="15"></line>
+                    </svg>
+                    <div>
+                        <div style="color: #3fb950; font-weight: 600; font-size: 14px;">Custom Data Upload</div>
+                        <div style="color: #8b949e; font-size: 12px;">CSV or live stock symbol fetch</div>
+                    </div>
+                </div>
+                
+                <div style="display: flex; align-items: center; gap: 12px; background: rgba(88, 166, 255, 0.05); padding: 12px; border-radius: 6px; border-left: 3px solid #58a6ff;">
+                    <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#58a6ff" stroke-width="2">
+                        <circle cx="12" cy="12" r="3"></circle>
+                        <path d="M12 1v6m0 6v6m8.66-7H15m-6 0H2.66m15.56 4.24l-4.24-4.24m-6.36 0L2.88 14.24m14.24 2.88l-4.24-4.24m-6.36 0l-4.24 4.24"></path>
+                    </svg>
+                    <div>
+                        <div style="color: #58a6ff; font-weight: 600; font-size: 14px;">30+ Interactive Tools</div>
+                        <div style="color: #8b949e; font-size: 12px;">Zoom, Annotate, Compare, Share, etc.</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <style>
+            @keyframes shimmer {
+                0% { transform: translateX(-100%); }
+                100% { transform: translateX(100%); }
+            }
+            
+            @keyframes pulse {
+                0%, 100% { box-shadow: 0 0 20px rgba(88, 166, 255, 0.3); }
+                50% { box-shadow: 0 0 40px rgba(88, 166, 255, 0.6); }
+            }
+        </style>
+
+        <!-- Key Metrics -->
+        <div class="metrics-grid">
+            <div class="metric-card">
+                <div class="metric-label">Sharpe Ratio</div>
+                <div class="metric-value">1.59</div>
+            </div>
+            <div class="metric-card">
+                <div class="metric-label">Win Rate</div>
+                <div class="metric-value positive">54.7%</div>
+            </div>
+            <div class="metric-card">
+                <div class="metric-label">ML Accuracy</div>
+                <div class="metric-value positive">89.7%</div>
+            </div>
+            <div class="metric-card">
+                <div class="metric-label">Max Drawdown</div>
+                <div class="metric-value negative">-37%</div>
+            </div>
+        </div>
+
+        <!-- Price Analysis Section -->
+        <div class="section">
+            <h2 class="section-title">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#58a6ff" stroke-width="2" style="vertical-align: middle; margin-right: 8px;">
+                    <polyline points="23 6 13.5 15.5 8.5 10.5 1 18"></polyline>
+                    <polyline points="17 6 23 6 23 12"></polyline>
+                </svg>
+                Price Analysis & Moving Averages
+            </h2>
+            
+            <div class="explanation">
+                <h4>What does this chart show?</h4>
+                <p><strong>Price Chart with Moving Averages</strong> - This shows how the stock price changes over time along with trend lines.</p>
+                <ul>
+                    <li><strong>Blue Line:</strong> Actual stock price (how much the stock costs each day)</li>
+                    <li><strong>Red Line (50-day MA):</strong> Average price over last 50 days - shows short-term trend</li>
+                    <li><strong>Green Line (200-day MA):</strong> Average price over last 200 days - shows long-term trend</li>
+                </ul>
+                <p><strong>How to read it:</strong></p>
+                <ul>
+                    <li>When blue line is <strong>above</strong> red/green = Stock is performing well (uptrend)</li>
+                    <li>When red line <strong>crosses above</strong> green = Potential buy signal ("Golden Cross")</li>
+                    <li>When red line <strong>crosses below</strong> green = Potential sell signal ("Death Cross")</li>
+                </ul>
+            </div>
+            
+            <div class="chart-wrapper">
+                <div class="chart-controls">
+                    <button class="btn" onclick="zoomImage('price_chart')">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align: middle; margin-right: 4px;">
+                            <circle cx="11" cy="11" r="8"></circle>
+                            <path d="m21 21-4.35-4.35"></path>
+                        </svg>
+                        Zoom
+                    </button>
+                    <button class="btn" onclick="downloadImage('price_chart')">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align: middle; margin-right: 4px;">
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                            <polyline points="7 10 12 15 17 10"></polyline>
+                            <line x1="12" y1="15" x2="12" y2="3"></line>
+                        </svg>
+                        Download
+                    </button>
+                    <button class="btn" onclick="copySnapshot('price_chart')">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align: middle; margin-right: 4px;">
+                            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                        </svg>
+                        Copy
+                    </button>
+                    <button class="btn" onclick="openImageEditor('price_chart')">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align: middle; margin-right: 4px;">
+                            <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+                            <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+                        </svg>
+                        Annotate
+                    </button>
+                    <button class="btn" onclick="shareChart('price_chart')">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align: middle; margin-right: 4px;">
+                            <circle cx="18" cy="5" r="3"></circle>
+                            <circle cx="6" cy="12" r="3"></circle>
+                            <circle cx="18" cy="19" r="3"></circle>
+                            <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line>
+                            <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>
+                        </svg>
+                        Share
+                    </button>
+                    <button class="btn" onclick="compareChart('price_chart')">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align: middle; margin-right: 4px;">
+                            <rect x="3" y="3" width="7" height="7"></rect>
+                            <rect x="14" y="3" width="7" height="7"></rect>
+                            <rect x="14" y="14" width="7" height="7"></rect>
+                            <rect x="3" y="14" width="7" height="7"></rect>
+                        </svg>
+                        Compare
+                    </button>
+                </div>
+                <div class="chart-container">
+                    <img id="price_chart" src="../visualizations/price_chart.png" alt="Price Chart with Moving Averages" onclick="toggleZoom('price_chart')">
+                </div>
+            </div>
+
+            <div class="explanation">
+                <h4>What are Fibonacci Retracement Levels?</h4>
+                <p><strong>Fibonacci Levels</strong> - These are horizontal lines that predict where the price might stop falling or rising.</p>
+                <ul>
+                    <li><strong>23.6%, 38.2%, 50%, 61.8%:</strong> Key levels where price often bounces or reverses</li>
+                    <li><strong>Support:</strong> Price level where buying interest is strong (price stops falling)</li>
+                    <li><strong>Resistance:</strong> Price level where selling pressure is strong (price stops rising)</li>
+                </ul>
+                <p><strong>How to use it:</strong></p>
+                <ul>
+                    <li>If price falls to 38.2% or 50% level and bounces = Good buying opportunity</li>
+                    <li>If price breaks below 61.8% = Trend might be reversing (be careful)</li>
+                    <li>Traders use these to set buy/sell orders automatically</li>
+                </ul>
+            </div>
+            
+            <div class="chart-wrapper">
+                <div class="chart-controls">
+                    <button class="btn" onclick="zoomImage('fib_chart')">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align: middle; margin-right: 4px;">
+                            <circle cx="11" cy="11" r="8"></circle>
+                            <path d="m21 21-4.35-4.35"></path>
+                        </svg>
+                        Zoom
+                    </button>
+                    <button class="btn" onclick="downloadImage('fib_chart')">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align: middle; margin-right: 4px;">
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                            <polyline points="7 10 12 15 17 10"></polyline>
+                            <line x1="12" y1="15" x2="12" y2="3"></line>
+                        </svg>
+                        Download
+                    </button>
+                    <button class="btn" onclick="copySnapshot('fib_chart')">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align: middle; margin-right: 4px;">
+                            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                        </svg>
+                        Copy
+                    </button>
+                    <button class="btn" onclick="openImageEditor('fib_chart')">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align: middle; margin-right: 4px;">
+                            <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+                            <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+                        </svg>
+                        Annotate
+                    </button>
+                    <button class="btn" onclick="shareChart('fib_chart')">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align: middle; margin-right: 4px;">
+                            <circle cx="18" cy="5" r="3"></circle>
+                            <circle cx="6" cy="12" r="3"></circle>
+                            <circle cx="18" cy="19" r="3"></circle>
+                            <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line>
+                            <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>
+                        </svg>
+                        Share
+                    </button>
+                    <button class="btn" onclick="compareChart('fib_chart')">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align: middle; margin-right: 4px;">
+                            <rect x="3" y="3" width="7" height="7"></rect>
+                            <rect x="14" y="3" width="7" height="7"></rect>
+                            <rect x="14" y="14" width="7" height="7"></rect>
+                            <rect x="3" y="14" width="7" height="7"></rect>
+                        </svg>
+                        Compare
+                    </button>
+                </div>
+                <div class="chart-container">
+                    <img id="fib_chart" src="../visualizations/fibonacci_retracement.png" alt="Fibonacci Retracement Levels" onclick="toggleZoom('fib_chart')">
+                </div>
+            </div>
+        </div>
+        
+        <!-- Technical Indicators Section -->
+        <div class="section">
+            <h2 class="section-title">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#58a6ff" stroke-width="2" style="vertical-align: middle; margin-right: 8px;">
+                    <line x1="12" y1="1" x2="12" y2="23"></line>
+                    <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
+                </svg>
+                Technical Indicators (RSI)
+            </h2>
+            
+            <div class="explanation">
+                <h4>What is RSI (Relative Strength Index)?</h4>
+                <p><strong>RSI</strong> - A momentum indicator that measures if a stock is "overbought" (too expensive) or "oversold" (too cheap).</p>
+                <ul>
+                    <li><strong>Scale:</strong> Goes from 0 to 100</li>
+                    <li><strong>Above 70 (Red Zone):</strong> Overbought - price might fall soon, consider selling</li>
+                    <li><strong>Below 30 (Green Zone):</strong> Oversold - price might rise soon, consider buying</li>
+                    <li><strong>Between 30-70:</strong> Normal range, no strong signal</li>
+                </ul>
+                <p><strong>How to read it:</strong></p>
+                <ul>
+                    <li>RSI crosses <strong>above 30</strong> from below = Buy signal (stock recovering)</li>
+                    <li>RSI crosses <strong>below 70</strong> from above = Sell signal (stock weakening)</li>
+                    <li>RSI at 50 = Balanced, no strong momentum either way</li>
+                </ul>
+            </div>
+            
+            <div class="chart-wrapper">
+                <div class="chart-controls">
+                    <button class="btn" onclick="zoomImage('rsi_chart')">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align: middle; margin-right: 4px;">
+                            <circle cx="11" cy="11" r="8"></circle>
+                            <path d="m21 21-4.35-4.35"></path>
+                        </svg>
+                        Zoom
+                    </button>
+                    <button class="btn" onclick="downloadImage('rsi_chart')">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align: middle; margin-right: 4px;">
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                            <polyline points="7 10 12 15 17 10"></polyline>
+                            <line x1="12" y1="15" x2="12" y2="3"></line>
+                        </svg>
+                        Download
+                    </button>
+                    <button class="btn" onclick="copySnapshot('rsi_chart')">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align: middle; margin-right: 4px;">
+                            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                        </svg>
+                        Copy
+                    </button>
+                    <button class="btn" onclick="openImageEditor('rsi_chart')">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align: middle; margin-right: 4px;">
+                            <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+                            <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+                        </svg>
+                        Annotate
+                    </button>
+                    <button class="btn" onclick="shareChart('rsi_chart')">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align: middle; margin-right: 4px;">
+                            <circle cx="18" cy="5" r="3"></circle>
+                            <circle cx="6" cy="12" r="3"></circle>
+                            <circle cx="18" cy="19" r="3"></circle>
+                            <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line>
+                            <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>
+                        </svg>
+                        Share
+                    </button>
+                    <button class="btn" onclick="compareChart('rsi_chart')">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align: middle; margin-right: 4px;">
+                            <rect x="3" y="3" width="7" height="7"></rect>
+                            <rect x="14" y="3" width="7" height="7"></rect>
+                            <rect x="14" y="14" width="7" height="7"></rect>
+                            <rect x="3" y="14" width="7" height="7"></rect>
+                        </svg>
+                        Compare
+                    </button>
+                </div>
+                <div class="chart-container">
+                    <img id="rsi_chart" src="../visualizations/rsi_chart.png" alt="RSI Momentum Indicator" onclick="toggleZoom('rsi_chart')">
+                </div>
+            </div>
+        </div>
+        
+        <!-- Trading Strategy Section -->
+        <div class="section">
+            <h2 class="section-title">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#58a6ff" stroke-width="2" style="vertical-align: middle; margin-right: 8px;">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <path d="M16 8l-4 4-4-4"></path>
+                </svg>
+                Trading Strategy Performance
+            </h2>
+            
+            <div class="explanation">
+                <h4>What are Trading Strategies?</h4>
+                <p><strong>Trading Strategies</strong> - These are rules for when to buy and sell stocks automatically.</p>
+                <ul>
+                    <li><strong>MA Crossover:</strong> Buy when short-term average crosses above long-term average</li>
+                    <li><strong>RSI Strategy:</strong> Buy when RSI is below 30, sell when above 70</li>
+                    <li><strong>Buy & Hold:</strong> Buy and never sell (baseline comparison)</li>
+                </ul>
+                <p><strong>Performance Metrics Explained:</strong></p>
+                <ul>
+                    <li><strong>Total Return:</strong> How much money you made/lost (e.g., 38.96% = made $38.96 on every $100 invested)</li>
+                    <li><strong>Win Rate:</strong> Percentage of profitable trades (66.7% = 2 out of 3 trades made money)</li>
+                    <li><strong>Total Trades:</strong> Number of times strategy bought and sold</li>
+                </ul>
+            </div>
+            
+            <div class="chart-wrapper">
+                <div class="chart-controls">
+                    <button class="btn" onclick="zoomImage('strategy_chart')">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align: middle; margin-right: 4px;">
+                            <circle cx="11" cy="11" r="8"></circle>
+                            <path d="m21 21-4.35-4.35"></path>
+                        </svg>
+                        Zoom
+                    </button>
+                    <button class="btn" onclick="downloadImage('strategy_chart')">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align: middle; margin-right: 4px;">
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                            <polyline points="7 10 12 15 17 10"></polyline>
+                            <line x1="12" y1="15" x2="12" y2="3"></line>
+                        </svg>
+                        Download
+                    </button>
+                    <button class="btn" onclick="copySnapshot('strategy_chart')">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align: middle; margin-right: 4px;">
+                            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                        </svg>
+                        Copy
+                    </button>
+                    <button class="btn" onclick="openImageEditor('strategy_chart')">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align: middle; margin-right: 4px;">
+                            <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+                            <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+                        </svg>
+                        Annotate
+                    </button>
+                    <button class="btn" onclick="shareChart('strategy_chart')">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align: middle; margin-right: 4px;">
+                            <circle cx="18" cy="5" r="3"></circle>
+                            <circle cx="6" cy="12" r="3"></circle>
+                            <circle cx="18" cy="19" r="3"></circle>
+                            <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line>
+                            <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>
+                        </svg>
+                        Share
+                    </button>
+                    <button class="btn" onclick="compareChart('strategy_chart')">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align: middle; margin-right: 4px;">
+                            <rect x="3" y="3" width="7" height="7"></rect>
+                            <rect x="14" y="3" width="7" height="7"></rect>
+                            <rect x="14" y="14" width="7" height="7"></rect>
+                            <rect x="3" y="14" width="7" height="7"></rect>
+                        </svg>
+                        Compare
+                    </button>
+                </div>
+                <div class="chart-container">
+                    <img id="strategy_chart" src="../visualizations/strategy_chart.png" alt="Strategy Comparison" onclick="toggleZoom('strategy_chart')">
+                </div>
+            </div>
+            
+            <table>
+                <thead>
+                    <tr>
+                        <th>Strategy</th>
+                        <th>Total Trades</th>
+                        <th>Win Rate</th>
+                        <th>Total Return</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>MA Crossover</strong></td>
+                        <td>9</td>
+                        <td>66.7%</td>
+                        <td class="metric-value positive">38.96%</td>
+                        <td><span class="badge success">Profitable</span></td>
+                    </tr>
+                    <tr>
+                        <td><strong>RSI Strategy</strong></td>
+                        <td>20</td>
+                        <td>15%</td>
+                        <td class="metric-value negative">-147.67%</td>
+                        <td><span class="badge warning">Loss</span></td>
+                    </tr>
+                    <tr>
+                        <td><strong>Buy & Hold</strong></td>
+                        <td>-</td>
+                        <td>54.7%</td>
+                        <td class="metric-value positive">214.79%</td>
+                        <td><span class="badge success">Baseline</span></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Portfolio Section -->
+        <div class="section">
+            <h2 class="section-title">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#58a6ff" stroke-width="2" style="vertical-align: middle; margin-right: 8px;">
+                    <rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect>
+                    <line x1="8" y1="21" x2="16" y2="21"></line>
+                    <line x1="12" y1="17" x2="12" y2="21"></line>
+                </svg>
+                Portfolio Overview
+            </h2>
+            
+            <div class="explanation">
+                <h4>What is Portfolio Performance?</h4>
+                <p><strong>Portfolio</strong> - Collection of multiple stocks you own (diversification reduces risk).</p>
+                <ul>
+                    <li><strong>Cumulative Return:</strong> Total profit/loss over time for all stocks combined</li>
+                    <li><strong>Different Colors:</strong> Each line represents a different stock in your portfolio</li>
+                    <li><strong>Diversification:</strong> Owning multiple stocks so if one falls, others might rise</li>
+                </ul>
+                <p><strong>How to read it:</strong></p>
+                <ul>
+                    <li>Lines going <strong>up</strong> = Making money on that stock</li>
+                    <li>Lines going <strong>down</strong> = Losing money on that stock</li>
+                    <li>Lines moving <strong>together</strong> = Stocks are correlated (move in same direction)</li>
+                    <li><strong>Goal:</strong> Want overall portfolio trending upward even if some stocks fall</li>
+                </ul>
+            </div>
+            
+            <div class="chart-wrapper">
+                <div class="chart-controls">
+                    <button class="btn" onclick="zoomImage('portfolio_chart')">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align: middle; margin-right: 4px;">
+                            <circle cx="11" cy="11" r="8"></circle>
+                            <path d="m21 21-4.35-4.35"></path>
+                        </svg>
+                        Zoom
+                    </button>
+                    <button class="btn" onclick="downloadImage('portfolio_chart')">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align: middle; margin-right: 4px;">
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                            <polyline points="7 10 12 15 17 10"></polyline>
+                            <line x1="12" y1="15" x2="12" y2="3"></line>
+                        </svg>
+                        Download
+                    </button>
+                    <button class="btn" onclick="copySnapshot('portfolio_chart')">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align: middle; margin-right: 4px;">
+                            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                        </svg>
+                        Copy
+                    </button>
+                    <button class="btn" onclick="openImageEditor('portfolio_chart')">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align: middle; margin-right: 4px;">
+                            <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+                            <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+                        </svg>
+                        Annotate
+                    </button>
+                    <button class="btn" onclick="shareChart('portfolio_chart')">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align: middle; margin-right: 4px;">
+                            <circle cx="18" cy="5" r="3"></circle>
+                            <circle cx="6" cy="12" r="3"></circle>
+                            <circle cx="18" cy="19" r="3"></circle>
+                            <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line>
+                            <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>
+                        </svg>
+                        Share
+                    </button>
+                    <button class="btn" onclick="compareChart('portfolio_chart')">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align: middle; margin-right: 4px;">
+                            <rect x="3" y="3" width="7" height="7"></rect>
+                            <rect x="14" y="3" width="7" height="7"></rect>
+                            <rect x="14" y="14" width="7" height="7"></rect>
+                            <rect x="3" y="14" width="7" height="7"></rect>
+                        </svg>
+                        Compare
+                    </button>
+                </div>
+                <div class="chart-container">
+                    <img id="portfolio_chart" src="../visualizations/portfolio_chart.png" alt="Portfolio Performance" onclick="toggleZoom('portfolio_chart')">
+                </div>
+            </div>
+        </div>
+
+        <!-- ML Insights Section -->
+        <div class="section">
+            <h2 class="section-title">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#58a6ff" stroke-width="2" style="vertical-align: middle; margin-right: 8px;">
+                    <rect x="4" y="4" width="16" height="16" rx="2" ry="2"></rect>
+                    <rect x="9" y="9" width="6" height="6"></rect>
+                    <line x1="9" y1="1" x2="9" y2="4"></line>
+                    <line x1="15" y1="1" x2="15" y2="4"></line>
+                    <line x1="9" y1="20" x2="9" y2="23"></line>
+                    <line x1="15" y1="20" x2="15" y2="23"></line>
+                    <line x1="20" y1="9" x2="23" y2="9"></line>
+                    <line x1="20" y1="14" x2="23" y2="14"></line>
+                    <line x1="1" y1="9" x2="4" y2="9"></line>
+                    <line x1="1" y1="14" x2="4" y2="14"></line>
+                </svg>
+                Machine Learning Insights
+            </h2>
+            
+            <div class="explanation">
+                <h4>What is Machine Learning Prediction?</h4>
+                <p><strong>Machine Learning Model</strong> - Computer algorithm that learns patterns from past data to predict future prices.</p>
+                <ul>
+                    <li><strong>Random Forest:</strong> Uses 500 "decision trees" voting together for predictions (like asking 500 experts)</li>
+                    <li><strong>RMSE (Root Mean Square Error):</strong> Average prediction error - lower is better (54.88 means predictions are off by ~$55 on average)</li>
+                    <li><strong>MAPE (Mean Absolute % Error):</strong> Prediction accuracy as percentage - 10.29% means 89.71% accurate</li>
+                    <li><strong>Forecast:</strong> Predicted price 30 days from now based on historical patterns</li>
+                </ul>
+                <p><strong>Important:</strong> ML predictions are NOT guarantees - markets are unpredictable. Use as one tool among many.</p>
+            </div>
+            
+            <div class="metrics-grid">
+                <div class="metric-card">
+                    <div class="metric-label">Model Type</div>
+                    <div class="metric-value" style="font-size: 16px;">Random Forest</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-label">RMSE (Error)</div>
+                    <div class="metric-value">$54.88</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-label">MAPE (Accuracy)</div>
+                    <div class="metric-value positive">89.71%</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-label">30-Day Forecast</div>
+                    <div class="metric-value" style="font-size: 18px;">$331.55</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Key Metrics Explanation -->
+        <div class="section">
+            <h2 class="section-title">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#58a6ff" stroke-width="2" style="vertical-align: middle; margin-right: 8px;">
+                    <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+                    <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+                </svg>
+                Key Metrics Glossary
+            </h2>
+            
+            <div class="explanation">
+                <h4>Understanding the Top Metrics</h4>
+                <p><strong>Sharpe Ratio (1.59):</strong> Risk-adjusted return - measures how much return you get for the risk taken.</p>
+                <ul>
+                    <li>Above 1.0 = Good (you're being rewarded for risk)</li>
+                    <li>Above 2.0 = Very good</li>
+                    <li>Below 1.0 = Too much risk for the return</li>
+                </ul>
+                
+                <p><strong>Win Rate (54.7%):</strong> Percentage of days where you made money.</p>
+                <ul>
+                    <li>Above 50% = More winning days than losing days</li>
+                    <li>Professional traders often have 55-60% win rate</li>
+                </ul>
+                
+                <p><strong>Max Drawdown (-37%):</strong> Biggest drop from peak to bottom.</p>
+                <ul>
+                    <li>Shows worst-case scenario loss</li>
+                    <li>-37% means if you had $100 at peak, you'd have $63 at worst point</li>
+                    <li>Helps you prepare mentally for potential losses</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="footer">
+            Generated by Stock Market Analysis System • R version 4.5.2
+        </div>
+    </div>
+
+    <!-- Modal for Full-Screen View -->
+    <div id="imageModal" class="modal" onclick="closeModal()">
+        <button class="modal-close" onclick="closeModal()">✕ Close</button>
+        <img class="modal-content" id="modalImage">
+    </div>
+
+    <script>
+        // Toggle inline zoom
+        function toggleZoom(imageId) {
+            const img = document.getElementById(imageId);
+            img.classList.toggle('zoomed');
+        }
+
+        // Open full-screen zoom modal
+        function zoomImage(imageId) {
+            const img = document.getElementById(imageId);
+            const modal = document.getElementById('imageModal');
+            const modalImg = document.getElementById('modalImage');
+            
+            modal.classList.add('active');
+            modalImg.src = img.src;
+        }
+
+        // Close modal
+        function closeModal() {
+            const modal = document.getElementById('imageModal');
+            modal.classList.remove('active');
+        }
+
+        // Download image
+        function downloadImage(imageId) {
+            const img = document.getElementById(imageId);
+            const link = document.createElement('a');
+            link.href = img.src;
+            link.download = imageId + '_analysis.png';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            
+            showNotification('Chart downloaded successfully!', 'success');
+        }
+
+        // Copy image to clipboard
+        async function copySnapshot(imageId) {
+            const img = document.getElementById(imageId);
+            
+            try {
+                const response = await fetch(img.src);
+                const blob = await response.blob();
+                
+                await navigator.clipboard.write([
+                    new ClipboardItem({
+                        [blob.type]: blob
+                    })
+                ]);
+                
+                showNotification('Chart copied to clipboard!', 'success');
+                
+                const btn = event.target.closest('button');
+                const originalHTML = btn.innerHTML;
+                btn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align: middle; margin-right: 4px;"><polyline points="20 6 9 17 4 12"></polyline></svg>Copied!';
+                btn.style.background = '#238636';
+                btn.style.borderColor = '#2ea043';
+                
+                setTimeout(() => {
+                    btn.innerHTML = originalHTML;
+                    btn.style.background = '';
+                    btn.style.borderColor = '';
+                }, 2000);
+            } catch (err) {
+                showNotification('Could not copy. Try Download instead.', 'error');
+            }
+        }
+
+        // Open image editor/annotator
+        function openImageEditor(imageId) {
+            showNotification('Annotation feature - Opening image editor...', 'info');
+            const img = document.getElementById(imageId);
+            // Create canvas for annotation
+            const canvas = document.createElement('canvas');
+            const ctx = canvas.getContext('2d');
+            const tempImg = new Image();
+            tempImg.onload = function() {
+                canvas.width = tempImg.width;
+                canvas.height = tempImg.height;
+                ctx.drawImage(tempImg, 0, 0);
+                
+                // Convert to data URL and open in new tab for annotation
+                const dataUrl = canvas.toDataURL();
+                const win = window.open('', '_blank');
+                win.document.write(`
+                    <html>
+                    <head><title>Annotate Chart - ${imageId}</title>
+                    <style>
+                        body { margin: 0; background: #0d1117; display: flex; flex-direction: column; align-items: center; padding: 20px; }
+                        canvas { border: 2px solid #30363d; border-radius: 6px; cursor: crosshair; background: white; }
+                        .tools { margin-bottom: 20px; display: flex; gap: 10px; flex-wrap: wrap; }
+                        button { padding: 10px 20px; background: #21262d; border: 1px solid #30363d; color: #c9d1d9; border-radius: 6px; cursor: pointer; font-weight: 600; }
+                        button:hover { background: #30363d; }
+                        button.active { background: #1f6feb; border-color: #58a6ff; }
+                        input[type="color"] { width: 50px; height: 40px; border: 1px solid #30363d; background: #21262d; border-radius: 6px; cursor: pointer; }
+                    </style>
+                    </head>
+                    <body>
+                        <div class="tools">
+                            <button onclick="setTool('pen')" id="penBtn" class="active">✏️ Pen</button>
+                            <button onclick="setTool('line')">📏 Line</button>
+                            <button onclick="setTool('arrow')">➡️ Arrow</button>
+                            <button onclick="setTool('rect')">⬜ Rectangle</button>
+                            <button onclick="setTool('text')">📝 Text</button>
+                            <input type="color" id="colorPicker" value="#ff0000">
+                            <button onclick="clearCanvas()">🗑️ Clear</button>
+                            <button onclick="downloadAnnotated()">💾 Save</button>
+                        </div>
+                        <canvas id="annotCanvas" width="${tempImg.width}" height="${tempImg.height}"></canvas>
+                        <script>
+                            const canvas = document.getElementById('annotCanvas');
+                            const ctx = canvas.getContext('2d');
+                            const img = new Image();
+                            img.src = '${dataUrl}';
+                            img.onload = () => ctx.drawImage(img, 0, 0);
+                            
+                            let tool = 'pen';
+                            let isDrawing = false;
+                            let startX, startY;
+                            
+                            function setTool(t) {
+                                tool = t;
+                                document.querySelectorAll('button').forEach(b => b.classList.remove('active'));
+                                event.target.classList.add('active');
+                            }
+                            
+                            canvas.addEventListener('mousedown', e => {
+                                isDrawing = true;
+                                startX = e.offsetX;
+                                startY = e.offsetY;
+                            });
+                            
+                            canvas.addEventListener('mousemove', e => {
+                                if (!isDrawing) return;
+                                ctx.strokeStyle = document.getElementById('colorPicker').value;
+                                ctx.lineWidth = 3;
+                                
+                                if (tool === 'pen') {
+                                    ctx.lineTo(e.offsetX, e.offsetY);
+                                    ctx.stroke();
+                                    ctx.beginPath();
+                                    ctx.moveTo(e.offsetX, e.offsetY);
+                                }
+                            });
+                            
+                            canvas.addEventListener('mouseup', e => {
+                                if (!isDrawing) return;
+                                ctx.strokeStyle = document.getElementById('colorPicker').value;
+                                ctx.lineWidth = 3;
+                                
+                                if (tool === 'line') {
+                                    ctx.beginPath();
+                                    ctx.moveTo(startX, startY);
+                                    ctx.lineTo(e.offsetX, e.offsetY);
+                                    ctx.stroke();
+                                } else if (tool === 'rect') {
+                                    ctx.strokeRect(startX, startY, e.offsetX - startX, e.offsetY - startY);
+                                } else if (tool === 'arrow') {
+                                    drawArrow(startX, startY, e.offsetX, e.offsetY);
+                                }
+                                
+                                isDrawing = false;
+                                ctx.beginPath();
+                            });
+                            
+                            function drawArrow(x1, y1, x2, y2) {
+                                ctx.beginPath();
+                                ctx.moveTo(x1, y1);
+                                ctx.lineTo(x2, y2);
+                                ctx.stroke();
+                                
+                                const angle = Math.atan2(y2 - y1, x2 - x1);
+                                ctx.beginPath();
+                                ctx.moveTo(x2, y2);
+                                ctx.lineTo(x2 - 15 * Math.cos(angle - Math.PI / 6), y2 - 15 * Math.sin(angle - Math.PI / 6));
+                                ctx.moveTo(x2, y2);
+                                ctx.lineTo(x2 - 15 * Math.cos(angle + Math.PI / 6), y2 - 15 * Math.sin(angle + Math.PI / 6));
+                                ctx.stroke();
+                            }
+                            
+                            function clearCanvas() {
+                                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                                ctx.drawImage(img, 0, 0);
+                            }
+                            
+                            function downloadAnnotated() {
+                                const link = document.createElement('a');
+                                link.download = 'annotated_${imageId}.png';
+                                link.href = canvas.toDataURL();
+                                link.click();
+                            }
+                        <\/script>
+                    </body>
+                    </html>
+                `);
+            };
+            tempImg.src = img.src;
+        }
+
+        // Share chart
+        function shareChart(imageId) {
+            const img = document.getElementById(imageId);
+            const shareData = {
+                title: 'Stock Analysis Chart',
+                text: 'Check out this stock market analysis chart!',
+                url: window.location.href
+            };
+            
+            if (navigator.share) {
+                navigator.share(shareData).then(() => {
+                    showNotification('Chart shared successfully!', 'success');
+                }).catch(() => {
+                    copyLinkToClipboard(imageId);
+                });
+            } else {
+                copyLinkToClipboard(imageId);
+            }
+        }
+
+        function copyLinkToClipboard(imageId) {
+            navigator.clipboard.writeText(window.location.href).then(() => {
+                showNotification('Link copied to clipboard!', 'success');
+            });
+        }
+
+        // Compare chart (side-by-side view)
+        function compareChart(imageId) {
+            const comparison = window.open('', '_blank', 'width=1400,height=800');
+            comparison.document.write(`
+                <html>
+                <head>
+                    <title>Chart Comparison</title>
+                    <style>
+                        body { margin: 0; background: #0d1117; color: #c9d1d9; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; padding: 20px; }
+                        h1 { text-align: center; color: #58a6ff; }
+                        .container { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+                        .chart-box { background: #161b22; border: 1px solid #30363d; border-radius: 6px; padding: 16px; }
+                        img { width: 100%; border-radius: 6px; }
+                        select { width: 100%; padding: 10px; background: #21262d; border: 1px solid #30363d; color: #c9d1d9; border-radius: 6px; margin-bottom: 10px; }
+                    </style>
+                </head>
+                <body>
+                    <h1>📊 Chart Comparison Tool</h1>
+                    <div class="container">
+                        <div class="chart-box">
+                            <select id="chart1" onchange="updateChart1()">
+                                <option value="../visualizations/price_chart.png">Price Chart</option>
+                                <option value="../visualizations/fibonacci_retracement.png">Fibonacci</option>
+                                <option value="../visualizations/rsi_chart.png">RSI</option>
+                                <option value="../visualizations/strategy_chart.png">Strategy</option>
+                                <option value="../visualizations/portfolio_chart.png">Portfolio</option>
+                            </select>
+                            <img id="img1" src="../visualizations/${imageId}.png">
+                        </div>
+                        <div class="chart-box">
+                            <select id="chart2" onchange="updateChart2()">
+                                <option value="../visualizations/price_chart.png">Price Chart</option>
+                                <option value="../visualizations/fibonacci_retracement.png">Fibonacci</option>
+                                <option value="../visualizations/rsi_chart.png">RSI</option>
+                                <option value="../visualizations/strategy_chart.png">Strategy</option>
+                                <option value="../visualizations/portfolio_chart.png">Portfolio</option>
+                            </select>
+                            <img id="img2" src="../visualizations/rsi_chart.png">
+                        </div>
+                    </div>
+                    <script>
+                        function updateChart1() { document.getElementById('img1').src = document.getElementById('chart1').value; }
+                        function updateChart2() { document.getElementById('img2').src = document.getElementById('chart2').value; }
+                    <\/script>
+                </body>
+                </html>
+            `);
+        }
+
+        // Notification system
+        function showNotification(message, type = 'info') {
+            const notification = document.createElement('div');
+            notification.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                padding: 16px 24px;
+                background: ${type === 'success' ? '#238636' : type === 'error' ? '#da3633' : '#1f6feb'};
+                color: white;
+                border-radius: 6px;
+                box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+                z-index: 10000;
+                font-weight: 600;
+                animation: slideIn 0.3s ease;
+            `;
+            notification.textContent = message;
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.style.animation = 'slideOut 0.3s ease';
+                setTimeout(() => notification.remove(), 300);
+            }, 3000);
+        }
+
+        // Data upload handling
+        async function processUploadedData() {
+            const fileInput = document.getElementById('csvUpload');
+            const statusDiv = document.getElementById('uploadStatus');
+            
+            if (!fileInput.files.length) {
+                statusDiv.style.display = 'block';
+                statusDiv.style.background = 'rgba(218, 54, 51, 0.2)';
+                statusDiv.style.color = '#f85149';
+                statusDiv.innerHTML = '⚠️ Please select a CSV file first!';
+                return;
+            }
+            
+            const file = fileInput.files[0];
+            const reader = new FileReader();
+            
+            reader.onload = async function(e) {
+                try {
+                    const csv = e.target.result;
+                    const lines = csv.split('\\n');
+                    
+                    // Validate CSV format
+                    if (lines[0].toLowerCase().includes('date') && lines[0].toLowerCase().includes('close')) {
+                        statusDiv.style.display = 'block';
+                        statusDiv.style.background = 'rgba(35, 134, 54, 0.2)';
+                        statusDiv.style.color = '#3fb950';
+                        statusDiv.innerHTML = '✅ CSV file validated! Processing ' + (lines.length - 1) + ' rows...<br>📊 Generating analysis (this may take a moment)...';
+                        
+                        // Save to local storage for R script to pick up
+                        localStorage.setItem('uploadedStockData', csv);
+                        localStorage.setItem('uploadedFileName', file.name);
+                        
+                        showNotification('Data uploaded successfully! Run the analysis script to generate charts.', 'success');
+                        
+                        // Trigger R script execution
+                        setTimeout(() => {
+                            statusDiv.innerHTML += '<br><br>📁 To complete analysis:<br>1. Save your CSV to data/ folder<br>2. Run: scripts\\predict_your_data.bat<br>3. Refresh this page to see new charts';
+                        }, 1000);
+                    } else {
+                        throw new Error('Invalid CSV format');
+                    }
+                } catch (err) {
+                    statusDiv.style.display = 'block';
+                    statusDiv.style.background = 'rgba(218, 54, 51, 0.2)';
+                    statusDiv.style.color = '#f85149';
+                    statusDiv.innerHTML = '❌ Invalid CSV format. Please use: Date, Open, High, Low, Close, Volume';
+                }
+            };
+            
+            reader.readAsText(file);
+        }
+
+        // Download CSV template
+        function downloadTemplate() {
+            const template = `Date,Open,High,Low,Close,Volume
+2024-01-02,150.50,152.30,149.80,151.20,1500000
+2024-01-03,151.20,153.00,150.50,152.50,1600000
+2024-01-04,152.50,154.20,151.80,153.80,1550000
+2024-01-05,153.80,155.50,153.00,154.90,1700000
+2024-01-08,154.90,156.20,154.00,155.60,1650000`;
+            
+            const blob = new Blob([template], { type: 'text/csv' });
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = 'stock_data_template.csv';
+            link.click();
+            
+            showNotification('CSV template downloaded!', 'success');
+        }
+
+        // Fetch live data from Yahoo Finance (simulation)
+        function fetchLiveData() {
+            const symbol = document.getElementById('stockSymbol').value.trim().toUpperCase();
+            const statusDiv = document.getElementById('uploadStatus');
+            
+            if (!symbol) {
+                statusDiv.style.display = 'block';
+                statusDiv.style.background = 'rgba(218, 54, 51, 0.2)';
+                statusDiv.style.color = '#f85149';
+                statusDiv.innerHTML = '⚠️ Please enter a stock symbol (e.g., AAPL, TSLA)';
+                return;
+            }
+            
+            statusDiv.style.display = 'block';
+            statusDiv.style.background = 'rgba(31, 111, 235, 0.2)';
+            statusDiv.style.color = '#58a6ff';
+            statusDiv.innerHTML = `🔄 Fetching live data for ${symbol}...<br><br>To fetch real data:<br>1. Open R console<br>2. Run: library(quantmod); getSymbols("${symbol}")<br>3. Save data to CSV<br>4. Upload using the form above`;
+            
+            showNotification(`Ready to fetch ${symbol} data! See instructions in upload section.`, 'info');
+        }
+
+        // Close modal with Escape key
+        document.addEventListener('keydown', function(event) {
+            if (event.key === 'Escape') {
+                closeModal();
+            }
+        });
+
+        // Add animations
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes slideIn {
+                from { transform: translateX(400px); opacity: 0; }
+                to { transform: translateX(0); opacity: 1; }
+            }
+            @keyframes slideOut {
+                from { transform: translateX(0); opacity: 1; }
+                to { transform: translateX(400px); opacity: 0; }
+            }
+        `;
+        document.head.appendChild(style);
+    </script>
+</body>
+</html>

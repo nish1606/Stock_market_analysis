@@ -1,0 +1,18 @@
+# R packages required (install in R if missing)
+ggplot2
+dplyr
+tidyr
+lubridate
+zoo
+scales
+gridExtra
+corrplot
+plotly
+quantmod
+PerformanceAnalytics
+TTR
+forecast
+tseries
+randomForest
+caret
+reshape2
